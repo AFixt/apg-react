@@ -53,8 +53,9 @@ jobs:
             https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64
           chmod +x /tmp/osv-scanner
           sudo mv /tmp/osv-scanner /usr/local/bin/osv-scanner
-      # osv-scanner.toml carries no category exclusions. The single entry in it
-      # is a specific, dated ignore naming one advisory with no published fix.
+      # osv-scanner.toml carries no category exclusions and currently accepts
+      # nothing. Any future entry must be a specific, dated ignore naming one
+      # advisory; __tests__/tooling/osvConfig.test.js enforces that shape.
       - run: osv-scanner --config=osv-scanner.toml --lockfile=package-lock.json
 
   semgrep:
