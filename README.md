@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/@afixt/apg-react)](https://www.npmjs.com/package/@afixt/apg-react)
 [![Storybook](https://img.shields.io/badge/storybook-live%20demo-ff4785)](https://afixt.github.io/apg-react/)
 
-**Accessible React components implementing every pattern in the
+**Accessible React components for the patterns in the
 [W3C ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/patterns/).**
 
 Each component ships with the full APG keyboard-interaction model, correct ARIA
@@ -56,6 +56,10 @@ Components are tree-shakeable; only what you import will land in your bundle.
 
 Components are organized by the APG pattern they implement. Follow each link for
 the official APG documentation.
+
+Two APG patterns have no component in this library:
+[Landmarks](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/) and
+[Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
 
 ### Widgets
 
@@ -300,7 +304,7 @@ npm run knip          # Knip: unused files, exports and dependencies
 npm run stylelint     # Stylelint on all CSS (incl. a11y rules)
 npm run format        # Prettier --write
 npm run format:check  # Prettier --check (CI gate)
-npm run markdownlint  # markdownlint-cli2 on all Markdown
+npm run markdownlint  # markdownlint-cli on all Markdown
 npm run dupes         # jscpd duplicate detection
 npm run license:check # production-dep license allowlist
 npm run size          # size-limit bundle budgets
@@ -310,21 +314,28 @@ npm run security      # npm audit + OSV-Scanner + trufflehog
 Git hooks (installed automatically via Husky's `prepare` script):
 
 - **pre-commit** — lint-staged (ESLint, Prettier, Stylelint, markdownlint on
-  staged files only) + typecheck of staged TS + trufflehog.
+  staged files only) + typecheck of staged TS + a trufflehog scan of the staged
+  content (`scripts/run-trufflehog.sh`, which also works in a git worktree).
 - **commit-msg** — commitlint with `@commitlint/config-conventional`.
-- **pre-push** — runs the full `check` suite + tests + `dupes` +
-  `license:check` + optional link check.
+- **pre-push** — first the fleet-security secret gate
+  (`~/.fleet-security/bin/pre-push-secrets`) over the commits being pushed, when
+  it is installed; then the full `check` suite + tests + `dupes` +
+  `license:check` + optional link check. A secret-gate false positive is marked
+  inline with `trufflehog:ignore`, not pushed past with `--no-verify`.
 - **post-merge** — reinstall + `npm audit` when `package-lock.json` changes
   after a pull.
 
-Bypass a hook with `--no-verify` (use sparingly).
+Hooks are not bypassed with `--no-verify`, which would skip every check in the
+hook, not only the one that failed. Fix the underlying failure instead.
 
-Scheduled workflows:
+Workflows besides CI (`ci.yml`); none are scheduled:
 
-- **`.github/workflows/security.yml`** (Mondays 06:00 UTC) — CodeQL,
-  OSV-Scanner, Semgrep OWASP Top 10, npm audit.
-- **`.github/workflows/docs.yml`** (Mondays 07:00 UTC) — lychee link check
-  across Markdown.
+- **`.github/workflows/security.yml`** (pull requests and pushes to `main` and
+  `develop`, and on demand) — CodeQL, OSV-Scanner over the full dependency tree,
+  Semgrep OWASP Top 10. `npm audit` runs in `ci.yml`, on PRs to `main` and
+  `develop`.
+- **`.github/workflows/docs.yml`** (pull requests to `main` and `develop` that
+  touch Markdown or `docs/`, and on demand) — lychee link check across Markdown.
 
 See `docs/adr/` for tooling decisions (why Jest not Vitest, why Rollup not Vite,
 etc.).

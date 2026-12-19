@@ -1,7 +1,7 @@
 {
   "name": "@afixt/apg-react",
-  "version": "2.3.0",
-  "description": "Accessible React components implementing every pattern in the WAI-ARIA Authoring Practices Guide (APG)",
+  "version": "2.3.1",
+  "description": "Accessible React components for the patterns in the WAI-ARIA Authoring Practices Guide (APG)",
   "keywords": [
     "react",
     "accessibility",
@@ -62,10 +62,10 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "jest",
-    "test:e2e": "jest --config e2e/jest.config.js --runInBand",
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config e2e/jest.config.js --runInBand",
     "test:e2e:build": "npm run build-storybook && npm run test:e2e",
     "test:all": "npm test && npm run test:e2e:build",
-    "validate:usecases": "npx --yes @afixt/usecase-runner@3.0.0 validate usecases/",
+    "validate:usecases": "npx --yes @afixt/usecase-runner@1.0.1 validate usecases/",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.demos.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -74,8 +74,8 @@
     "format:check": "prettier --check .",
     "stylelint": "stylelint '**/*.css' --ignore-path .gitignore",
     "stylelint:fix": "stylelint '**/*.css' --ignore-path .gitignore --fix",
-    "markdownlint": "markdownlint-cli2 '**/*.md' '#node_modules'",
-    "markdownlint:fix": "markdownlint-cli2 --fix '**/*.md' '#node_modules'",
+    "markdownlint": "markdownlint \"**/*.md\"",
+    "markdownlint:fix": "markdownlint --fix \"**/*.md\"",
     "dupes": "jscpd",
     "links": "lychee --no-progress '**/*.md'",
     "license:check": "license-checker-rseidelsohn --production --onlyAllow 'MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;CC0-1.0;Unlicense;Python-2.0;WTFPL;BlueOak-1.0.0' --excludePrivatePackages --summary",
@@ -84,9 +84,10 @@
     "security:audit": "npm audit --omit=dev --audit-level=high",
     "security:osv": "osv-scanner --lockfile=package-lock.json",
     "security:semgrep": "semgrep --config=p/javascript --config=p/typescript --config=p/react --config=p/owasp-top-ten --config=p/security-audit --config=p/secrets --error --metrics=off",
-    "security:secrets": "trufflehog git file://. --only-verified --fail",
+    "security:secrets": "TRUFFLEHOG_MODE=full bash scripts/run-trufflehog.sh",
     "security": "npm-run-all -s security:audit security:osv security:secrets",
-    "check": "npm run typecheck && npm run lint && npm run knip && npm run stylelint && npm run format:check && npm run markdownlint",
+    "check:no-axe": "node scripts/check-no-axe.mjs",
+    "check": "npm run check:no-axe && npm run typecheck && npm run lint && npm run knip && npm run stylelint && npm run format:check && npm run markdownlint",
     "check:all": "npm-run-all -s check test dupes license:check build size security:audit",
     "prepare": "husky",
     "serve": "vite --config vite.demos.config.mjs",
@@ -94,6 +95,13 @@
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "allowScripts": {
+    "puppeteer@25.17.0": true,
+    "@parcel/watcher": false,
+    "esbuild": false,
+    "fsevents": false,
+    "unrs-resolver": false
   },
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -123,10 +131,10 @@
     "@total-typescript/ts-reset": "0.6.1",
     "@types/react-dom": "18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
-    "babel-jest": "^29.7.0",
+    "babel-jest": "^30.5.1",
     "eslint": "9.39.4",
     "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-import-x": "4.16.2",
+    "eslint-plugin-import-x": "4.18.1",
     "eslint-plugin-jsdoc": "^63.0.0",
     "eslint-plugin-no-secrets": "2.3.3",
     "eslint-plugin-promise": "7.3.0",
@@ -143,11 +151,11 @@
     "knip": "6.33.0",
     "license-checker-rseidelsohn": "4.4.2",
     "lint-staged": "16.4.0",
-    "markdownlint-cli2": "0.23.2",
+    "markdownlint-cli": "0.49.1",
     "npm-run-all": "4.1.5",
     "prettier": "3.8.3",
     "prettier-plugin-organize-imports": "4.3.0",
-    "puppeteer": "^24.42.0",
+    "puppeteer": "25.17.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.14.2",
@@ -168,6 +176,12 @@
   "overrides": {
     "axe-core": "npm:empty-npm-package@1.0.0",
     "uuid": "^11.1.1",
-    "smol-toml": "^1.7.1"
+    "smol-toml": "^1.9.0",
+    "minimatch@>=7.0.0 <11.0.1": "11.0.8",
+    "markdownlint-cli": {
+      "js-yaml": "^5.4.1",
+      "katex": "^0.18.2"
+    },
+    "glob": "14.0.6"
   }
 }

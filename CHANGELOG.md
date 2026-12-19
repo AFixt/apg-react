@@ -7,6 +7,156 @@ This project adheres to
 
 ## [Unreleased]
 
+## [2.3.1] — 2026-12-19
+
+A patch release: no component API changes. It corrects the npm description
+(#270) and carries the security, tooling and demo fixes merged since 2.3.0,
+including the dependency and lockfile updates merged after the first 2.3.1
+draft.
+
+### Changed
+
+- The lockfile takes the in-range updates `npm outdated` reported. No declared
+  range moved, and every version taken is at least 7 days old. The
+  `@storybook/*` packages now all resolve to 8.6.19, matching `storybook`
+  itself; they had lagged at 8.6.18, and `@storybook/react`, `react-vite` and
+  `test` had to be re-resolved together because they pin each other exactly. The
+  library build takes `rollup` 4.68.3 and `@rollup/plugin-typescript` 12.3.1,
+  and stays inside its size limits. Also `@babel/preset-env` 7.29.14,
+  `jest-environment-jsdom` 30.5.2, `react-router-dom` 7.18.5 and `tslib` 2.9.1.
+  All are development dependencies (#284).
+
+### Security
+
+- puppeteer moves to 25, which drops `extract-zip` and with it the four high
+  advisories rooted in its symlink path traversal (GHSA-jmr9-qjv8-65gv). No
+  override could fix it: extract-zip's latest release is inside the advisory
+  range. puppeteer is a development dependency for the E2E suite only (#252,
+  #253).
+- The pre-commit secret scan scans the staged content (the index version of each
+  staged file) instead of `--since-commit HEAD`, which scanned no staged change
+  at all and failed in a git worktree (#260, #261).
+- `npm run check:no-axe` (`scripts/check-no-axe.mjs`, part of `npm run check`)
+  fails if `package-lock.json` resolves `axe-core` or `@axe-core/*` to a real
+  tarball, or if `package.json` declares an axe package directly (#266, #267).
+- `osv-scanner.toml` accepts braces 3.0.3, GHSA-vfj7-8cjw-p6xm, until
+  2026-12-02. braces has no fixed release, and after the markdownlint-cli swap
+  (#271) it remains only in the development tree, through stylelint 17 and jscpd
+  4 (micromatch), which expand only this repository's own globs.
+  `__tests__/tooling/osvConfig.test.js` pins the entry, requires an issue-citing
+  reason and a date on every entry, and fails once braces leaves the lockfile
+  (#269, #273).
+- The pre-push hook runs the fleet-security secret gate
+  (`~/.fleet-security/bin/pre-push-secrets`) before its other checks, scoped to
+  the commits being pushed. It passes git's remote name and URL to the gate,
+  replays the pushed refs to the rest of the hook, skips silently when the gate
+  is not installed and warns when it is installed but not executable.
+  `__tests__/tooling/pre-push-hook.test.js` runs the hook under `sh -e` with a
+  stub gate to pin that behaviour (#255).
+- The CI secret scan (`.github/workflows/ci.yml`, `secrets` job) runs TruffleHog
+  with `--results=verified,unknown` instead of `--only-verified`. A candidate
+  whose verification could not finish (connection refused, timeout or provider
+  error) is filed as `unknown`, which `--only-verified` dropped, so the job
+  passed a secret it never checked. Such a result now fails the job;
+  `unverified` results (the provider said the key is dead) stay excluded. The
+  job is renamed `TruffleHog (verified and unknown secrets)` to match (#262).
+- The CI secret scan pins the TruffleHog scanner with `version: 3.97.0`. The
+  action's commit SHA pins only its wrapper script, whose `version` input
+  defaults to `latest`, so CI had been running whatever
+  `ghcr.io/trufflesecurity/trufflehog:latest` was that day. The version must be
+  bumped together with the action SHA (#264).
+- Markdown is linted with `markdownlint-cli` 0.49.1 (exact) instead of
+  `markdownlint-cli2` 0.23.2, which reached `braces` 3.0.3 (GHSA-vfj7-8cjw-p6xm,
+  no patched release) through `micromatch` and `globby`. It runs the same
+  markdownlint 0.41.1 engine. The rules moved from `.markdownlint-cli2.jsonc` to
+  `.markdownlint.jsonc` unchanged, and the exclusions to `.markdownlintignore`,
+  which every invocation reads (the npm scripts and lint-staged alike). The same
+  19 files are linted. `babel-jest` moves from 29 to 30 to match `jest` 30,
+  which drops its Jest 29 `micromatch` path too. `braces` still reaches the tree
+  through `stylelint` 17, which has no release without it (#269). Overrides
+  scoped to `markdownlint-cli` lift `js-yaml` to 5.4.1+ and `katex` to 0.18.2+,
+  the root `smol-toml` override moves to 1.9.0+, and `npm audit fix` took
+  in-range fixes for `fast-uri`, `shell-quote`, `source-map-js` and
+  `brace-expansion`.
+- postcss-selector-parser moves from 6.1.4 to 6.1.5 for GHSA-rj75-hqrm-r3gf
+  (quadratic selector parsing). `osv-scanner.toml` now accepts nothing: the
+  extract-zip ignores (GHSA-jmr9-qjv8-65gv, GHSA-7pqw-9j4j-h8q3) are retired
+  because extract-zip left the tree with puppeteer 25 (#253), and the braces
+  acceptance (GHSA-vfj7-8cjw-p6xm) because the advisory was withdrawn on
+  2026-10-23. `__tests__/tooling/osvConfig.test.js` keeps the shape check for
+  any future entry and fails if a retired id comes back (#275, #278).
+- `npm audit fix` (no `--force`, lockfile only) takes in-range fixes: storybook
+  and @storybook/core 8.6.18 to 8.6.19 (GHSA-f2ph-cmg5-wxc8, critical, and
+  GHSA-px85-f4q5-jh77, both code injection into the Storybook dev server),
+  markdown-it 14.3.2 to 14.3.3 (GHSA-gfr2-rv44-r23c, GHSA-vfgh-jcmw-g37q), zod
+  4.5.4 to 4.6.7 (GHSA-mrhx-c7xc-m3w5; the zod 3.25.76 copy under puppeteer's
+  chromium-bidi stayed until the puppeteer 25.17.0 bump below) and fast-uri
+  3.1.8 to 3.1.9 (GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-333x-w4r6-6crp,
+  GHSA-xhq7-xmqj-769h). It also took vite to 6.4.4, since superseded by 6.4.6
+  below. All are development dependencies (#279).
+- vite moves from 6.4.4 to 6.4.6, inside the existing `^6.4.3` range. 6.4.4 is
+  the only version affected by GHSA-8g5g-mxqh-grgj (`server.fs.deny` bypassed
+  with queries). vite is a development dependency for Storybook and the demos
+  server only (#280).
+- puppeteer moves from 25.10.0 to 25.17.0. Its chromium-bidi 157 requires zod
+  `^4.6.5`, which drops the zod 3.25.76 that chromium-bidi 17 pulled in, the
+  version affected by GHSA-mrhx-c7xc-m3w5. puppeteer is pinned exactly, so this
+  needed a deliberate bump. It is a development dependency for the E2E suite
+  only, and the suite passes on it (#281).
+- glob moves to 14.0.6 through a `package.json` override, clearing
+  GHSA-3g3m-2fjr-6pw4 (AbortSignal cancellation bypass), which affects every
+  glob from 9.0.0 to 14.0.1 and is fixed only in 14.0.2. It replaces glob 10.5.0
+  (Storybook's react-docgen-typescript plugin, `test-exclude`,
+  `license-checker-rseidelsohn`) and 13.0.6 (Jest 30 internals) with one copy;
+  every consumer calls only `glob`, `globSync` or `glob.sync`, which glob 14
+  still exports. glob is a development dependency only (#282).
+- minimatch 10.2.6 moves to 11.0.8 through a bounded override
+  (`minimatch@>=7.0.0 <11.0.1`), clearing GHSA-g3hv-75wg-m249 (denial of service
+  via globparts amplification), which is fixed only in minimatch 11. It covers
+  the copies under typescript-eslint, eslint-plugin-import-x,
+  eslint-plugin-sonarjs, markdownlint-cli and test-exclude. minimatch 3.1.5 is
+  outside the affected range and stays. eslint-plugin-import-x moves from 4.16.2
+  to 4.18.1, the first release that accepts minimatch 11 (4.16 imports `makeRe`,
+  which minimatch 11 removed). All of it is development tooling only (#283).
+
+### Fixed
+
+- The button demo renders its Submit button with `disabledStyle="aria"`, so the
+  demo shows the variant the APG recommends there: it stays in the tab order and
+  reports `aria-disabled="true"` (#250, #251).
+- The pre-commit hook no longer suggests `--no-verify`, and says a secret it
+  finds is live and must be rotated. The README drops the same advice and
+  describes the workflows' real triggers (#256, #257, #259).
+- The carousel docs record why the demo's two remaining audit findings stay
+  (#234, #254).
+- The package no longer claims to implement **every** APG pattern. The
+  `package.json` description (also the npm description) and the README tagline
+  said "implementing every pattern" in the APG, but the library has no Table or
+  Landmarks component. Both now read "for the patterns in" the APG, and the
+  README's Components section names the two patterns it does not cover. The npm
+  description changes with the next publish. (#270)
+- **`validate:usecases` is pinned to `@afixt/usecase-runner` 1.0.1.** Since
+  2026-09-21 every version the registry had carried, 3.0.0 included, has
+  returned 404, so the **Validate use cases** job failed on every run and
+  checked nothing. 1.0.1, published 2026-10-04, is now the only version on the
+  registry. The number is lower than 3.0.0, but the package is a current build:
+  it validates all 216 `.uc.yaml` files and still rejects an invalid one. The
+  pin stays exact for the reason given under 2.3.0.
+
+  1.0.1 is younger than the 7 days `.npmrc`'s `min-release-age` requires, so
+  until 2026-10-11 npm 11.10+ refuses it locally with `ETARGET`. Until then, run
+  `npm_config_min_release_age=0 npm run validate:usecases` for a local check;
+  `.npmrc` is unchanged. CI is unaffected: Node 22's npm 10 ignores the setting.
+  (#258)
+
+- `package.json` gains an `allowScripts` block that decides every dependency
+  install script in the tree. npm 12 runs no install script unless the package
+  is named there, so `npm ci` exited 0 with only a warning and a clean machine
+  never got puppeteer's Chromium for the E2E suite. puppeteer is granted, pinned
+  to its resolved version so a bump forces the decision to be remade;
+  `@parcel/watcher`, `esbuild`, `fsevents` and `unrs-resolver` are denied by
+  name, since each ships prebuilt binaries (#276, #277).
+
 ## [2.3.0] — 2026-09-09
 
 ### Added
