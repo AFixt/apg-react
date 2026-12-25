@@ -7,6 +7,13 @@ This project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- Monthly dependency health sweep (AFPP-334): in-range lockfile updates clear
+  the critical `cross-spawn` advisory and others in development dependencies.
+  The `minimatch` override moves from 11.0.8 to 11.0.10. No declared dependency
+  range moved and the built code is unchanged.
+
 ## [2.3.1] — 2026-12-19
 
 A patch release: no component API changes. It corrects the npm description
