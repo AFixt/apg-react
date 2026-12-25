@@ -49,8 +49,13 @@ npx playwright install chromium
 Validate the DSL without executing:
 
 ```bash
-npx usecase-runner validate usecases/
+npm run validate:usecases
 ```
+
+This uses the runner version pinned in `package.json`. Neither CI nor a git hook
+runs it, so run it locally after changing a use case. The runner is a private
+package: without npm access to the `@afixt` scope, say so in your pull request
+and a maintainer will run it.
 
 Generate Playwright `.spec.ts` files (e.g., for CI):
 
