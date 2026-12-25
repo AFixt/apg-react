@@ -7,6 +7,12 @@ This project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- Monthly dependency health sweep (AFPP-334): in-range lockfile updates clear
+  the critical `cross-spawn` advisory and others in development dependencies. No
+  declared range moved and the built package is unchanged.
+
 ## [2.3.1] — 2026-12-19
 
 A patch release: no component API changes. It corrects the npm description
