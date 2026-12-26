@@ -94,7 +94,11 @@ Four layers run under Jest, plus a use-case suite driven by an external runner:
    interaction per file in the DSL of `@afixt/usecase-runner`. Targets each
    component's Storybook story and is meant to be run via the runner (which
    generates Playwright specs) rather than Jest. Validate without running:
-   `npm run validate:usecases`, which pins the runner version CI uses.
+   `npm run validate:usecases`, which pins the runner version. This local run is
+   the only check of the use-case schema: neither CI nor a git hook runs it, so
+   run it after changing anything under `usecases/`. Prettier, which both run,
+   catches only YAML syntax and formatting errors in these files. The runner is
+   a private package, so the command needs npm access to the `@afixt` scope.
 
 Configuration:
 

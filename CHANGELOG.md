@@ -7,6 +7,13 @@ This project adheres to
 
 ## [Unreleased]
 
+### Removed
+
+- The **Validate use cases** CI job. It could not install the private
+  `@afixt/usecase-runner` package (404), so it checked nothing. The replacement
+  is a local run of `npm run validate:usecases`; no git hook runs it, because
+  contributors without access to the package could then not push (#299).
+
 ### Security
 
 - Monthly dependency health sweep (AFPP-334): in-range lockfile updates clear

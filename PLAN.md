@@ -91,9 +91,6 @@ None beyond #282.
 - measured: `npm run security:osv` is red on `develop` for cross-spawn
   GHSA-ghv9-86vm-4v8m, not for glob. When verifying the second Done line, read
   the output for GHSA-3g3m-2fjr-6pw4; do not take the exit code as the answer.
-- measured (memory): "Validate use cases" fails in CI with E404 on
-  `@afixt/usecase-runner`. That is expected, not a work item. Mitigation: run
-  `npm run validate:usecases` locally.
 
 ## Change log
 
@@ -101,3 +98,5 @@ None beyond #282.
 - 2026-12-01: Facts re-checked against origin in review: `develop` ref, #293,
   glob cleared, cross-spawn advisory, `fix/280-vite-ghsa` gone, patch file not
   found. Plan scope unchanged.
+- 2026-12-26: Removed the "Validate use cases" risk, because #299 removes that
+  CI job. Plan scope unchanged.
